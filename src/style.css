@@ -250,6 +250,306 @@ body {
   border-color: rgba(255, 255, 255, 0.85);
 }
 
+/* Hold-to-open Actions button centered cleanly above Jump */
+.actions-button {
+  position: absolute;
+  right: calc(28px + var(--safe-right) + (clamp(74px, 19vw, 88px) - clamp(58px, 15vw, 66px)) / 2);
+  bottom: calc(32px + var(--safe-bottom) + clamp(74px, 19vw, 88px) + 16px);
+  z-index: 40;
+  width: clamp(58px, 15vw, 66px);
+  height: clamp(58px, 15vw, 66px);
+  border-radius: 50%;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(12, 24, 38, 0.22);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.actions-button svg {
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.action-btn-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.actions-button.has-active {
+  border-color: rgba(240, 138, 75, 0.85);
+  box-shadow:
+    0 0 0 2px rgba(240, 138, 75, 0.26),
+    0 8px 24px rgba(12, 24, 38, 0.24);
+}
+
+.actions-button.is-pressed {
+  transform: scale(0.93);
+  background: rgba(18, 28, 40, 0.56);
+  border-color: rgba(255, 255, 255, 0.82);
+}
+
+.actions-button.is-wheel-open {
+  transform: scale(0.9);
+  background: rgba(18, 28, 40, 0.68);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Fire button (shown near Jump only while Handgun is equipped) */
+.fire-button {
+  position: absolute;
+  right: calc(28px + var(--safe-right) + clamp(74px, 19vw, 88px) + 14px);
+  bottom: calc(36px + var(--safe-bottom));
+  z-index: 20;
+  width: clamp(64px, 16.5vw, 76px);
+  height: clamp(64px, 16.5vw, 76px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 196, 152, 0.72);
+  background: rgba(196, 74, 42, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff6f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(48, 16, 8, 0.28);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1.32, 0.36, 1), background-color 110ms ease, border-color 110ms ease;
+}
+
+.fire-button.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.fire-button svg {
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.fire-button.is-pressed,
+.fire-button:active {
+  transform: scale(0.9);
+  background: rgba(240, 112, 56, 0.72);
+  border-color: #fff2e8;
+}
+
+/* Radial Action Wheel overlay (backdrop is pointer-events: none to keep joystick multi-touch safe) */
+.action-wheel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 82% 76%, rgba(10, 18, 28, 0.42), rgba(10, 18, 28, 0.16) 52%, transparent 82%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.action-wheel-backdrop.is-open {
+  opacity: 1;
+}
+
+.action-wheel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  transform: translate(-50%, -50%) scale(0.82);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 120ms ease, transform 180ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.action-wheel.is-open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.action-wheel-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 26px rgba(10, 18, 30, 0.34));
+}
+
+.action-wheel-rail {
+  fill: rgba(12, 20, 32, 0.28);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1;
+}
+
+.action-wheel-wedge {
+  fill: rgba(18, 28, 42, 0.62);
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms ease, fill 120ms ease, stroke 120ms ease;
+}
+
+.action-wheel-wedge.is-active {
+  fill: rgba(66, 52, 34, 0.72);
+  stroke: rgba(240, 152, 82, 0.88);
+}
+
+.action-wheel-wedge.is-highlighted {
+  fill: rgba(74, 158, 232, 0.84);
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 2.2;
+}
+
+.action-wheel-wedge.is-active.is-highlighted {
+  fill: rgba(235, 118, 56, 0.86);
+  stroke: #fff6ed;
+}
+
+.action-wheel-deadzone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.action-wheel-deadzone.is-cancel {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: rgba(18, 28, 40, 0.22);
+}
+
+.action-wheel-cancel {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.action-wheel-deadzone.is-cancel .action-wheel-cancel {
+  opacity: 0.78;
+  transform: scale(1);
+}
+
+.action-wheel-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(10, 20, 32, 0.38);
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.action-wheel-items {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.action-wheel-item {
+  position: absolute;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 62px;
+  color: #f7fbff;
+  text-align: center;
+  transition: transform 120ms ease, color 120ms ease;
+  will-change: transform;
+}
+
+.action-wheel-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 2px rgba(8, 16, 28, 0.45));
+}
+
+.action-wheel-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.action-wheel-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(6, 14, 24, 0.72);
+}
+
+.action-wheel-active-dot {
+  position: absolute;
+  top: -2px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9c54;
+  border: 1.5px solid #fff7f0;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.action-wheel-item.is-active .action-wheel-active-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.action-wheel-item.is-highlighted {
+  color: #ffffff;
+}
+
 /* Subtle desktop control hint (hidden on coarse-pointer touch devices) */
 .desktop-hint {
   position: absolute;
@@ -287,5 +587,17 @@ body {
     bottom: calc(20px + var(--safe-bottom));
     width: 68px;
     height: 68px;
+  }
+  .actions-button {
+    right: calc(20px + var(--safe-right) + (68px - 56px) / 2);
+    bottom: calc(20px + var(--safe-bottom) + 68px + 12px);
+    width: 56px;
+    height: 56px;
+  }
+  .fire-button {
+    right: calc(20px + var(--safe-right) + 68px + 12px);
+    bottom: calc(22px + var(--safe-bottom));
+    width: 60px;
+    height: 60px;
   }
 }

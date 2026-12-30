@@ -82,6 +82,7 @@ export class TouchControls {
     };
     this._on(this.joystickZone, 'pointerup', releaseJoystick);
     this._on(this.joystickZone, 'pointercancel', releaseJoystick);
+    this._on(this.joystickZone, 'lostpointercapture', releaseJoystick);
 
     // 2. Camera Orbit Area (right side of screen)
     this._on(this.orbitZone, 'pointerdown', (e) => {
@@ -114,6 +115,7 @@ export class TouchControls {
     };
     this._on(this.orbitZone, 'pointerup', releaseOrbit);
     this._on(this.orbitZone, 'pointercancel', releaseOrbit);
+    this._on(this.orbitZone, 'lostpointercapture', releaseOrbit);
 
     // 3. Jump Button (bottom-right)
     this._on(this.jumpButton, 'pointerdown', (e) => {
@@ -136,6 +138,7 @@ export class TouchControls {
     };
     this._on(this.jumpButton, 'pointerup', releaseJump);
     this._on(this.jumpButton, 'pointercancel', releaseJump);
+    this._on(this.jumpButton, 'lostpointercapture', releaseJump);
 
     // Prevent iOS context menu / long-press callout on touch controls
     this._on(document, 'contextmenu', (e) => e.preventDefault());
@@ -161,6 +164,15 @@ export class TouchControls {
 
     this._on(window, 'blur', () => {
       this._keys.clear();
+      this._joystickPointerId = null;
+      this._orbitPointerId = null;
+      this._jumpPointerId = null;
+      this.moveX = 0;
+      this.moveY = 0;
+      this.sprint = false;
+      this.joystickBase.classList.remove('is-active', 'is-sprinting');
+      this.joystickThumb.classList.remove('is-dragging');
+      this.joystickThumb.style.transform = 'translate3d(0px, 0px, 0px)';
       this.jumpButton.classList.remove('is-pressed');
     });
   }
