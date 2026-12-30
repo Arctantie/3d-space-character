@@ -1,0 +1,291 @@
+:root {
+  --glass-bg: rgba(18, 28, 40, 0.34);
+  --glass-border: rgba(255, 255, 255, 0.38);
+  --glass-highlight: rgba(255, 255, 255, 0.72);
+  --accent-sprint: #f08a4b;
+  --accent-active: #5fb0f0;
+  --text-light: #f6f9fc;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  background-color: #9cc4e8;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: relative;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Minimal translucent HUD status pill */
+.hud-top {
+  position: absolute;
+  top: calc(14px + var(--safe-top));
+  left: calc(14px + var(--safe-left));
+  z-index: 20;
+  pointer-events: none;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-light);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 16px rgba(16, 28, 44, 0.16);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b9d7ef;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.status-badge[data-state='Walk'] .status-dot {
+  background: #5ee3b3;
+}
+
+.status-badge[data-state='Run'] .status-dot {
+  background: var(--accent-sprint);
+  transform: scale(1.18);
+}
+
+.status-badge[data-state='Jump'] .status-dot,
+.status-badge[data-state='Fall'] .status-dot {
+  background: var(--accent-active);
+}
+
+.speed-readout {
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* Camera Orbit Area (right portion of viewport, captures single-finger drags) */
+.orbit-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  z-index: 10;
+  touch-action: none;
+  cursor: grab;
+}
+
+.orbit-zone:active {
+  cursor: grabbing;
+}
+
+/* Virtual Joystick (bottom-left thumb zone respecting safe-area insets) */
+.joystick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  max-width: 240px;
+  height: 44%;
+  max-height: 240px;
+  padding: 0 0 calc(28px + var(--safe-bottom)) calc(28px + var(--safe-left));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  z-index: 15;
+  touch-action: none;
+}
+
+.joystick-base {
+  position: relative;
+  width: clamp(114px, 28vw, 138px);
+  height: clamp(114px, 28vw, 138px);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1.5px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(12, 24, 38, 0.22);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.joystick-base.is-active {
+  border-color: var(--glass-highlight);
+  background: rgba(18, 28, 40, 0.44);
+}
+
+.joystick-base.is-sprinting {
+  border-color: var(--accent-sprint);
+  box-shadow:
+    0 0 0 3px rgba(240, 138, 75, 0.28),
+    0 8px 24px rgba(12, 24, 38, 0.26);
+}
+
+.joystick-ring {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.26);
+  pointer-events: none;
+}
+
+.joystick-crosshair {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+}
+
+.joystick-thumb {
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.92), rgba(210, 224, 238, 0.72));
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 5px 14px rgba(10, 20, 32, 0.32);
+  transform: translate3d(0px, 0px, 0px);
+  transition: transform 190ms cubic-bezier(0.22, 1.32, 0.36, 1), background 140ms ease;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.joystick-thumb.is-dragging {
+  transition: none;
+}
+
+.joystick-base.is-sprinting .joystick-thumb {
+  background: radial-gradient(circle at 35% 32%, #ffe6d5, #f29457);
+  border-color: #fff2e8;
+}
+
+/* Jump Button (bottom-right thumb-friendly overlay) */
+.jump-button {
+  position: absolute;
+  right: calc(28px + var(--safe-right));
+  bottom: calc(32px + var(--safe-bottom));
+  z-index: 20;
+  width: clamp(74px, 19vw, 88px);
+  height: clamp(74px, 19vw, 88px);
+  border-radius: 50%;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(12, 24, 38, 0.22);
+  touch-action: none;
+  transition: transform 100ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.jump-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.jump-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.92;
+}
+
+.jump-button.is-pressed,
+.jump-button:active {
+  transform: scale(0.92);
+  background: rgba(95, 176, 240, 0.5);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* Subtle desktop control hint (hidden on coarse-pointer touch devices) */
+.desktop-hint {
+  position: absolute;
+  bottom: calc(14px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 28, 40, 0.28);
+  color: rgba(246, 249, 252, 0.9);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .desktop-hint {
+    display: none;
+  }
+}
+
+/* Compact adjustments for short landscape phone viewports */
+@media (max-height: 460px) {
+  .joystick-zone {
+    padding: 0 0 calc(16px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  }
+  .joystick-base {
+    width: 106px;
+    height: 106px;
+  }
+  .jump-button {
+    right: calc(20px + var(--safe-right));
+    bottom: calc(20px + var(--safe-bottom));
+    width: 68px;
+    height: 68px;
+  }
+}
